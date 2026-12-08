@@ -4,45 +4,150 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
   <title>YouTube Live Counter</title>
   <style>
-    *{box-sizing:border-box}
-    body{
-      margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;
-      font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-      background:linear-gradient(135deg,#fbf8ef,#f3eddf);
-      color:#514638
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #faf9f4, #f3f0e7);
+      color: #514b40;
     }
-    main{
-      width:min(100%,680px);background:#fffefa;
-      border:1px solid #eee6d7;border-radius:24px;
-      padding:clamp(24px,5vw,48px);
-      box-shadow:0 16px 45px #78684a12;text-align:center
+
+    main {
+      width: min(100%, 680px);
+      background: #fffefa;
+      border: 1px solid #eeeade;
+      border-radius: 24px;
+      padding: clamp(24px, 5vw, 48px);
+      box-shadow: 0 16px 45px #78684a12;
+      text-align: center;
     }
-    .eyebrow{font-size:12px;letter-spacing:.16em;font-weight:700;color:#a18c6c}
-    h1{font-size:clamp(22px,4vw,30px);margin:12px 0 30px}
-    .live{display:inline-flex;align-items:center;gap:8px;color:#66866b;font-size:13px;font-weight:700}
-    .dot{width:8px;height:8px;background:#83a77e;border-radius:50%}
-    .label{margin-top:24px;color:#968873;font-size:14px}
-    #views{font-size:clamp(34px,8vw,48px);font-weight:800;color:#66543b;font-variant-numeric:tabular-nums;margin:8px 0}
-    .goalrow{
-      display:flex;justify-content:space-between;gap:12px;margin:32px 0 10px;
-      color:#91836d;font-size:13px
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: .16em;
+      font-weight: 700;
+      color: #a18c6c;
     }
-    .track{height:13px;background:#eee8dc;border-radius:20px;overflow:hidden}
-    #bar{
-      height:100%;width:0;
-      background:linear-gradient(90deg,#d9c49b,#b99b6b);
-      border-radius:20px;transition:width .5s
+
+    h1 {
+      font-size: clamp(22px, 4vw, 30px);
+      margin: 12px 0 30px;
     }
-    #remaining{font-size:clamp(20px,4vw,27px);font-weight:750;color:#92764d;margin:24px 0 6px}
-    .growth{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
-    .growth-card{background:#f8f4e9;border:1px solid #eee6d7;border-radius:16px;padding:18px 10px}
-    .growth-label{font-size:13px;color:#968873;margin-bottom:8px}
-    .growth-value{font-size:clamp(23px,5vw,32px);font-weight:800;color:#806b4b;font-variant-numeric:tabular-nums}
-    #status{font-size:13px;color:#a09583;min-height:20px;margin-top:22px}
-    .note{font-size:11px;color:#aaa08f;margin-top:18px;line-height:1.7}
-    @media(max-width:420px){.growth{gap:8px}.growth-card{padding:14px 6px}}
+
+    .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #788b70;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: #91a783;
+      border-radius: 50%;
+    }
+
+    .label {
+      margin-top: 24px;
+      color: #968b78;
+      font-size: 14px;
+    }
+
+    #views {
+      font-size: clamp(34px, 8vw, 48px);
+      font-weight: 800;
+      color: #665943;
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0;
+    }
+
+    .goalrow {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 32px 0 10px;
+      color: #91836d;
+      font-size: 13px;
+    }
+
+    .track {
+      height: 13px;
+      background: #eeeae0;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    #bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #ded0b2, #bba47c);
+      border-radius: 20px;
+      transition: width .5s;
+    }
+
+    #remaining {
+      font-size: clamp(20px, 4vw, 27px);
+      font-weight: 750;
+      color: #927d59;
+      margin: 24px 0 6px;
+    }
+
+    .growth {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .growth-card {
+      background: #f8f6ef;
+      border: 1px solid #eeeade;
+      border-radius: 16px;
+      padding: 18px 10px;
+    }
+
+    .growth-label {
+      font-size: 13px;
+      color: #968b78;
+      margin-bottom: 8px;
+    }
+
+    .growth-value {
+      font-size: clamp(23px, 5vw, 32px);
+      font-weight: 800;
+      color: #806f50;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #status {
+      font-size: 13px;
+      color: #a09583;
+      min-height: 20px;
+      margin-top: 22px;
+    }
+
+    .note {
+      font-size: 11px;
+      color: #aaa08f;
+      margin-top: 18px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 420px) {
+      .growth { gap: 8px; }
+      .growth-card { padding: 14px 6px; }
+    }
   </style>
 </head>
 <body>
@@ -55,9 +160,10 @@
     <div id="views">-- 回</div>
 
     <div class="goalrow">
-      <span id="goalLabel">目標 10,000,000 回</span>
+      <span id="goalLabel">目標 -- 回</span>
       <strong id="percent">--%</strong>
     </div>
+
     <div class="track"><div id="bar"></div></div>
     <div id="remaining">残り -- 回</div>
 
@@ -73,68 +179,88 @@
     </div>
 
     <div id="status">YouTubeからデータを取得しています</div>
-    <div class="note">再生回数はYouTube Data APIから取得しています。反映には時間差が生じる場合があります。</div>
+    <div class="note">
+      再生回数はYouTube Data APIから取得しています。
+      反映には時間差が生じる場合があります。
+    </div>
   </main>
 
   <script>
+    // 動画URLと目標回数は、後からここを変更します
+    const VIDEO_URL = "https://www.youtube.com/watch?v=TfvYFX06Mes";
     const GOAL = 10000000;
+
     const fmt = n => Number(n).toLocaleString("ja-JP");
 
-    async function updateCounter(){
+    async function updateCounter() {
       const status = document.getElementById("status");
 
-      try{
-        const response = await fetch("/.netlify/functions/stats", {
-          cache:"no-store"
+      try {
+        const response = await fetch("/api/stats", {
+          cache: "no-store"
         });
+
         const data = await response.json();
 
-        if(!response.ok) throw new Error(data.error || "データを取得できませんでした");
+        if (!response.ok) {
+          throw new Error(data.error || "データを取得できませんでした");
+        }
 
         const views = Number(data.viewCount);
-        if(!Number.isFinite(views)) throw new Error("再生回数が正しくありません");
 
-        document.getElementById("videoTitle").textContent = data.title || "動画の再生回数";
-        document.getElementById("views").textContent = fmt(views) + " 回";
+        if (!Number.isFinite(views)) {
+          throw new Error("再生回数が正しくありません");
+        }
+
+        document.getElementById("videoTitle").textContent =
+          data.title || "動画の再生回数";
+
+        document.getElementById("views").textContent =
+          fmt(views) + " 回";
 
         const percent = Math.min(100, views / GOAL * 100);
 
-        document.getElementById("goalLabel").textContent = "目標 " + fmt(GOAL) + " 回";
-        document.getElementById("percent").textContent = percent.toFixed(2) + "%";
-        document.getElementById("bar").style.width = percent + "%";
+        document.getElementById("goalLabel").textContent =
+          "目標 " + fmt(GOAL) + " 回";
+
+        document.getElementById("percent").textContent =
+          percent.toFixed(2) + "%";
+
+        document.getElementById("bar").style.width =
+          percent + "%";
+
         document.getElementById("remaining").textContent =
-          views >= GOAL ? "目標達成！おめでとう！" : "あと " + fmt(GOAL - views) + " 回！";
+          views >= GOAL
+            ? "目標達成！おめでとう！"
+            : "あと " + fmt(GOAL - views) + " 回！";
 
-        try{
-          const historyResponse = await fetch("/.netlify/functions/history", {
-            cache:"no-store"
-          });
-          const historyData = await historyResponse.json();
+        const historyResponse = await fetch("/api/history", {
+          cache: "no-store"
+        });
 
-          if(!historyResponse.ok) {
-            throw new Error(historyData.error || "履歴を取得できませんでした");
-          }
+        const historyData = await historyResponse.json();
 
-          document.getElementById("todayIncrease").textContent =
-            historyData.todayIncrease === null || historyData.todayIncrease === undefined
-              ? "--"
-              : "+" + fmt(historyData.todayIncrease);
-
-          document.getElementById("hourlyIncrease").textContent =
-            historyData.hourlyIncrease === null || historyData.hourlyIncrease === undefined
-              ? "--"
-              : "+" + fmt(historyData.hourlyIncrease);
-
-        }catch(historyError){
-          document.getElementById("todayIncrease").textContent = "--";
-          document.getElementById("hourlyIncrease").textContent = "--";
-          console.error("履歴エラー:", historyError);
+        if (!historyResponse.ok) {
+          throw new Error(
+            historyData.error || "履歴を取得できませんでした"
+          );
         }
 
-        status.textContent = "最終更新：" + new Date().toLocaleTimeString("ja-JP");
+        document.getElementById("todayIncrease").textContent =
+          historyData.todayIncrease == null
+            ? "--"
+            : "+" + fmt(historyData.todayIncrease);
 
-      }catch(e){
-        status.textContent = "取得エラー：" + e.message;
+        document.getElementById("hourlyIncrease").textContent =
+          historyData.hourlyIncrease == null
+            ? "--"
+            : "+" + fmt(historyData.hourlyIncrease);
+
+        status.textContent =
+          "最終更新：" + new Date().toLocaleTimeString("ja-JP");
+
+      } catch (error) {
+        status.textContent = "取得エラー：" + error.message;
       }
     }
 
