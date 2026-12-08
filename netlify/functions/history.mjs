@@ -1,59 +1,72 @@
 
 import { getStore } from "@netlify/blobs";
 
-const VIDEO_ID = "TfvYFX06Mes";
 const JAPAN_OFFSET = 9 * 60 * 60 * 1000;
 
-export default async (request, context) => {
-  try {
-    const apiKey = process.env.YOUTUBE_API_KEY;
+function getVideoId() {
+  const videoUrl = process.env.YOUTUBE_VIDEO_URL ||
+    "https://www.youtube.com/watch?v=TfvYFX06Mes";
 
-    if (!apiKey) {
+  const parsed = new URL(videoUrl);
+  const id = parsed.hostname === "youtu.be"
+    ? parsed.pathname.slice(1)
+    : parsed.searchParams.get("v");
+
+  if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)) {
+    throw new Error("動画URLが正しくありません");
+  }
+
+  return id;
+}
+
+export default async (request) => {
+  try {
+    const videoId = getVideoId();
+    const url = new URL(request.url);
+    const currentCount = Number(url.searchParams.get("viewCount"));
+
+    if (!Number.isSafeInteger(currentCount) || currentCount < 0) {
       return new Response(
-        JSON.stringify({ error: "APIキーが設定されていません" }),
-        { status: 500 }
+        JSON.stringify({ error: "再生回数が正しくありません" }),
+        { status: 400 }
       );
     }
 
     const store = getStore("youtube-view-history");
-
-    const url = new URL("https://www.googleapis.com/youtube/v3/videos");
-    url.searchParams.set("part", "statistics");
-    url.searchParams.set("id", VIDEO_ID);
-    url.searchParams.set("key", apiKey);
-
-    const response = await fetch(url);
-    const data = await response.json();
-
-    if (!response.ok || !data.items || data.items.length === 0) {
-      throw new Error("YouTube APIから再生回数を取得できませんでした");
-    }
-
-    const currentCount = Number(data.items[0].statistics.viewCount);
     const now = Date.now();
 
-    const saved = await store.get(VIDEO_ID, { type: "json" });
+    const saved = await store.get(videoId, { type: "json" });
     const history = saved && Array.isArray(saved.history)
       ? saved.history
       : [];
 
     history.push({ time: now, count: currentCount });
 
-    const cutoff = now - 25 * 60 * 60 * 1000;
-    const recentHistory = history.filter(item => item.time >= cutoff);
+    const cutoff = now - 26 * 60 * 60 * 1000;
+    const recentHistory = history.filter(
+      item => item.time >= cutoff && Number.isFinite(item.count)
+    );
 
-    await store.setJSON(VIDEO_ID, { history: recentHistory });
+    await store.setJSON(videoId, { history: recentHistory });
 
+    // 日本時間の20:00を当日の基準時刻にする
     const japanNow = new Date(now + JAPAN_OFFSET);
-    const japanMidnight = Date.UTC(
+    let resetTime = Date.UTC(
       japanNow.getUTCFullYear(),
       japanNow.getUTCMonth(),
-      japanNow.getUTCDate()
+      japanNow.getUTCDate(),
+      20
     ) - JAPAN_OFFSET;
 
-    const todayRecords = recentHistory.filter(item => item.time >= japanMidnight);
-    const todayStart = todayRecords[0];
+    if (now < resetTime) {
+      resetTime -= 24 * 60 * 60 * 1000;
+    }
 
+    const resetRecord = recentHistory.find(
+      item => item.time >= resetTime
+    );
+
+    // 1時間以上前の最新記録を基準にする
     const oneHourAgo = now - 60 * 60 * 1000;
     const hourlyRecord = recentHistory
       .filter(item => item.time <= oneHourAgo)
@@ -61,8 +74,8 @@ export default async (request, context) => {
 
     return new Response(
       JSON.stringify({
-        todayIncrease: todayStart
-          ? Math.max(0, currentCount - todayStart.count)
+        todayIncrease: resetRecord
+          ? Math.max(0, currentCount - resetRecord.count)
           : null,
         hourlyIncrease: hourlyRecord
           ? Math.max(0, currentCount - hourlyRecord.count)
@@ -81,8 +94,7 @@ export default async (request, context) => {
 
     return new Response(
       JSON.stringify({
-        error: "履歴の保存中にエラーが発生しました",
-        detail: error.message || String(error)
+        error: "履歴の保存中にエラーが発生しました"
       }),
       {
         status: 500,
