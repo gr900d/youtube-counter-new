@@ -8,3 +8,8 @@ CREATE TABLE IF NOT EXISTS view_samples (
 
 CREATE INDEX IF NOT EXISTS idx_view_samples_video_time
 ON view_samples (video_id, sampled_at);
+
+CREATE TABLE IF NOT EXISTS video_info (
+  video_id TEXT PRIMARY KEY,
+  title TEXT NOT NULL
+);
