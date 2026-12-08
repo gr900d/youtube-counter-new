@@ -1,9 +1,7 @@
 
+
 {
   "name": "youtube-view-counter",
-  "version": "1.0.0",
-  "private": true,
-  "dependencies": {
-    "@netlify/blobs": "^11.1.12"
-  }
+  "version": "2.0.0",
+  "private": true
 }
