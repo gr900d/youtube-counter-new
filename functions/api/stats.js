@@ -62,6 +62,7 @@ export async function onRequestGet({ env }) {
       videoId: VIDEO_ID,
       viewCount,
       title: video.snippet.title,
+      channelId: video.snippet.channelId,
       updatedAt: now
     }, {
       headers: { "Cache-Control": "no-store" }
