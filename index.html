@@ -79,7 +79,7 @@
 
     <div class="growth">
       <div class="growth-card">
-        <div class="growth-label">毎日20:00からの増加数</div>
+        <div class="growth-label" id="todayLabel">毎日20:00からの増加数</div>
         <div class="growth-value" id="todayIncrease">--</div>
       </div>
       <div class="growth-card">
@@ -99,8 +99,8 @@
 
     const fmt = n => Number(n).toLocaleString("ja-JP");
 
-    document.getElementById("liveCounter").src =
-      `https://socialcounts.org/youtube-video-live-view-count/${VIDEO_ID}/embed?counter=1`;
+    const iframe = document.getElementById("liveCounter");
+    let displayedVideoId = "";
 
     document.getElementById("goalLabel").textContent =
       "目標 " + fmt(GOAL) + " 回";
@@ -118,6 +118,15 @@
           throw new Error(data.error || "データを取得できませんでした");
         }
 
+        const videoId = data.videoId || VIDEO_ID;
+
+        // 動画IDが変わったときだけカウンターを切り替える
+        if(videoId !== displayedVideoId){
+          iframe.src =
+            `https://socialcounts.org/youtube-video-live-view-count/${videoId}/embed?counter=1`;
+          displayedVideoId = videoId;
+        }
+
         const views = Number(data.viewCount);
         document.getElementById("videoTitle").textContent = data.title;
 
@@ -130,6 +139,10 @@
           views >= GOAL
             ? "目標達成！おめでとう！"
             : "あと " + fmt(GOAL - views) + " 回！";
+
+        const startHour = Number(data.dailyStartHour ?? 20);
+        document.getElementById("todayLabel").textContent =
+          `毎日${String(startHour).padStart(2, "0")}:00からの増加数`;
 
         const historyResponse = await fetch("/api/history", {
           cache:"no-store"
