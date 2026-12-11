@@ -9,25 +9,22 @@ export default {
         throw new Error("DBまたはAPIキーが未設定です");
       }
 
-      // 実行予定時刻を日本時間に変換
-      const jst = new Date(controller.scheduledTime + JST_OFFSET);
+      const now = controller.scheduledTime;
+      const jst = new Date(now + JST_OFFSET);
+
+      // 日本時間の土曜日だけ対象
+      if (jst.getUTCDay() !== 6) return;
+
       const hour = jst.getUTCHours();
       const minute = jst.getUTCMinutes();
 
-      // 検知時間帯と日次集計の開始時刻
-      let dailyStartHour;
+      // 検知する時間帯
+      if (
+        !((hour === 18 && minute <= 10) ||
+          (hour === 19 && minute <= 10) ||
+          (hour === 20 && minute <= 15))
+      ) return;
 
-      if (hour === 18 && minute <= 10) {
-        dailyStartHour = 18;
-      } else if (hour === 19 && minute <= 10) {
-        dailyStartHour = 19;
-      } else if (hour === 20 && minute <= 15) {
-        dailyStartHour = 20;
-      } else {
-        return;
-      }
-
-      // 現在の動画情報テーブル
       await env.DB.prepare(`
         CREATE TABLE IF NOT EXISTS active_video (
           id INTEGER PRIMARY KEY,
@@ -39,71 +36,131 @@ export default {
         )
       `).run();
 
-      // チャンネルのアップロード動画一覧を取得
-      const uploadsPlaylistId =
-        "UU" + CHANNEL_ID.substring(2);
+      // チャンネルの最新50件の動画IDを取得
+      const uploadsPlaylistId = "UU" + CHANNEL_ID.substring(2);
 
-      const url = new URL(
+      const playlistUrl = new URL(
         "https://www.googleapis.com/youtube/v3/playlistItems"
       );
+      playlistUrl.searchParams.set("part", "snippet");
+      playlistUrl.searchParams.set("playlistId", uploadsPlaylistId);
+      playlistUrl.searchParams.set("maxResults", "50");
+      playlistUrl.searchParams.set("key", env.YOUTUBE_API_KEY);
 
-      url.searchParams.set("part", "snippet");
-      url.searchParams.set("playlistId", uploadsPlaylistId);
-      url.searchParams.set("maxResults", "1");
-      url.searchParams.set("key", env.YOUTUBE_API_KEY);
+      const playlistResponse = await fetch(playlistUrl);
+      const playlistData = await playlistResponse.json();
 
-      const response = await fetch(url);
-      const data = await response.json();
-
-      if (!response.ok || !data.items?.length) {
+      if (!playlistResponse.ok) {
         throw new Error(
-          data.error?.message || "新着動画の取得に失敗しました"
+          playlistData.error?.message || "Uploads一覧の取得エラー"
         );
       }
 
-      const latestVideo = data.items[0].snippet;
-      const videoId = latestVideo.resourceId.videoId;
-      const title = latestVideo.title;
+      const videoIds = (playlistData.items || [])
+        .map(item => item.snippet?.resourceId?.videoId)
+        .filter(Boolean);
 
-      // 現在登録されている動画と比較
+      if (videoIds.length === 0) {
+        console.log("動画が見つかりませんでした");
+        return;
+      }
+
+      // 動画本体から正確な公開日時を取得
+      const videosUrl = new URL(
+        "https://www.googleapis.com/youtube/v3/videos"
+      );
+      videosUrl.searchParams.set("part", "snippet");
+      videosUrl.searchParams.set("id", videoIds.join(","));
+      videosUrl.searchParams.set("key", env.YOUTUBE_API_KEY);
+
+      const videosResponse = await fetch(videosUrl);
+      const videosData = await videosResponse.json();
+
+      if (!videosResponse.ok) {
+        throw new Error(
+          videosData.error?.message || "動画情報の取得エラー"
+        );
+      }
+
+      // 日本時間の土曜日18:00〜20:15に
+      // 実際に公開された動画だけを抽出
+      const candidates = (videosData.items || [])
+        .filter(video => {
+          if (video.snippet?.channelId !== CHANNEL_ID) return false;
+
+          const published = new Date(
+            new Date(video.snippet.publishedAt).getTime() + JST_OFFSET
+          );
+
+          const sameDay =
+            published.getUTCFullYear() === jst.getUTCFullYear() &&
+            published.getUTCMonth() === jst.getUTCMonth() &&
+            published.getUTCDate() === jst.getUTCDate();
+
+          const publishHour = published.getUTCHours();
+          const publishMinute = published.getUTCMinutes();
+
+          return (
+            sameDay &&
+            publishHour >= 18 &&
+            (publishHour < 20 ||
+              (publishHour === 20 && publishMinute <= 15))
+          );
+        })
+        .sort((a, b) =>
+          new Date(b.snippet.publishedAt) -
+          new Date(a.snippet.publishedAt)
+        );
+
+      if (candidates.length === 0) {
+        console.log("対象時間に公開された動画はまだありません");
+        return;
+      }
+
+      // 条件に合う動画のうち、最も新しいものを選択
+      const video = candidates[0];
+      const videoId = video.id;
+      const title = video.snippet.title;
+
+      const published = new Date(
+        new Date(video.snippet.publishedAt).getTime() + JST_OFFSET
+      );
+
+      const dailyStartHour = published.getUTCHours();
+
       const current = await env.DB.prepare(
         "SELECT video_id FROM active_video WHERE id = 1"
       ).first();
 
       if (current?.video_id === videoId) {
+        console.log("すでに登録済み:", videoId);
         return;
       }
 
-      // 集計開始時刻（日本時間）
-      const startAt = Date.UTC(
-        jst.getUTCFullYear(),
-        jst.getUTCMonth(),
-        jst.getUTCDate(),
-        dailyStartHour,
-        0,
-        0
-      ) - JST_OFFSET;
+      // 公開日の基準時刻に再生回数0の基準点を保存
+      const startAt =
+        Date.UTC(
+          jst.getUTCFullYear(),
+          jst.getUTCMonth(),
+          jst.getUTCDate(),
+          dailyStartHour,
+          0,
+          0
+        ) - JST_OFFSET;
 
-      // 公開時点の基準値を0回として保存
       await env.DB.prepare(`
-        INSERT INTO view_samples
-          (video_id, sampled_at, view_count)
+        INSERT INTO view_samples (video_id, sampled_at, view_count)
         VALUES (?, ?, 0)
       `).bind(videoId, startAt).run();
 
-      // 動画タイトルを保存
       await env.DB.prepare(`
-        INSERT INTO video_info (video_id, title)
+        INSERT OR REPLACE INTO video_info (video_id, title)
         VALUES (?, ?)
-        ON CONFLICT(video_id)
-        DO UPDATE SET title = excluded.title
       `).bind(videoId, title).run();
 
-      // 表示対象の動画を更新
       await env.DB.prepare(`
         INSERT INTO active_video
-          (id, video_id, channel_id, title,
-           daily_start_hour, detected_at)
+          (id, video_id, channel_id, title, daily_start_hour, detected_at)
         VALUES (1, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
           video_id = excluded.video_id,
@@ -116,13 +173,13 @@ export default {
         CHANNEL_ID,
         title,
         dailyStartHour,
-        controller.scheduledTime
+        now
       ).run();
 
-      console.log("新着動画を検知しました:", videoId);
+      console.log("新しい動画を登録しました:", videoId, title);
 
     } catch (error) {
-      console.error("自動検知エラー:", error.message);
+      console.error("動画検知エラー:", error);
     }
   },
 
