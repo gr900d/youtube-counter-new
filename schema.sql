@@ -13,3 +13,12 @@ CREATE TABLE IF NOT EXISTS video_info (
   video_id TEXT PRIMARY KEY,
   title TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS active_video (
+  id INTEGER PRIMARY KEY,
+  video_id TEXT NOT NULL,
+  channel_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  daily_start_hour INTEGER NOT NULL,
+  detected_at INTEGER NOT NULL
+);
