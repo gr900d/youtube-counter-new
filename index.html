@@ -137,9 +137,11 @@
           percent.toFixed(2) + "%";
         document.getElementById("bar").style.width = percent + "%";
         document.getElementById("remaining").textContent =
-          views >= GOAL
-            ? "目標達成！おめでとう！"
-            : "あと " + fmt(GOAL - views) + " 回！";
+  views > GOAL
+    ? "目標＋" + fmt(views - GOAL) + " 回！"
+    : views === GOAL
+      ? "目標達成！おめでとう！"
+      : "あと " + fmt(GOAL - views) + " 回！";
 
         const startHour = Number(data.dailyStartHour ?? 20);
         document.getElementById("todayLabel").textContent =
