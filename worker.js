@@ -108,9 +108,9 @@ export default {
           );
         })
         .sort((a, b) =>
-          new Date(b.snippet.publishedAt) -
-          new Date(a.snippet.publishedAt)
-        );
+  new Date(b.snippet.publishedAt).getTime() -
+  new Date(a.snippet.publishedAt).getTime()
+);
 
       if (candidates.length === 0) {
         console.log("対象時間に公開された動画はまだありません");
