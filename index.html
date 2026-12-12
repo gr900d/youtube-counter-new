@@ -66,10 +66,10 @@
 
     <div class="label">現在の再生回数</div>
     <iframe
-      id="liveCounter"
-      title="SocialCounts リアルタイム再生回数"
-      loading="eager">
-    </iframe>
+  id="liveCounter"
+  title="Livecounts.io リアルタイム再生回数"
+  loading="eager">
+</iframe>
 
     <div class="goalrow">
       <span id="goalLabel">目標</span>
@@ -122,11 +122,11 @@
         const videoId = data.videoId || VIDEO_ID;
 
         // 動画IDが変わったときだけカウンターを切り替える
-        if(videoId !== displayedVideoId){
-          iframe.src =
-            `https://socialcounts.org/youtube-video-live-view-count/${videoId}/embed?counter=1`;
-          displayedVideoId = videoId;
-        }
+if(videoId !== displayedVideoId){
+  iframe.src =
+    `https://socialcounts.org/youtube-video-live-view-count/${videoId}/embed?counter=1`;
+  displayedVideoId = videoId;
+}
 
         const views = Number(data.viewCount);
         document.getElementById("videoTitle").textContent = data.title;
