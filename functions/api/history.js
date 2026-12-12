@@ -24,12 +24,12 @@ export async function onRequestGet({ env }) {
     const videoId = active.video_id;
     const dailyStartHour = Number(active.daily_start_hour ?? 20);
 
-    // すべてミリ秒で統一
     const JST_OFFSET = 9 * 60 * 60 * 1000;
     const now = Date.now();
     const jst = new Date(now + JST_OFFSET);
 
-    const dailyStart =
+    // 今日の集計開始時刻
+    let dailyStart =
       Date.UTC(
         jst.getUTCFullYear(),
         jst.getUTCMonth(),
@@ -39,9 +39,13 @@ export async function onRequestGet({ env }) {
         0
       ) - JST_OFFSET;
 
+    // まだ今日の開始時刻前なら、昨日の開始時刻を使う
+    if (now < dailyStart) {
+      dailyStart -= 24 * 60 * 60 * 1000;
+    }
+
     const hourlyStart = now - 60 * 60 * 1000;
 
-    // 3つの履歴をまとめて取得
     const results = await env.DB.batch([
       env.DB.prepare(`
         SELECT sampled_at, view_count
@@ -72,18 +76,20 @@ export async function onRequestGet({ env }) {
     const daily = results[1].results?.[0] ?? null;
     const hourly = results[2].results?.[0] ?? null;
 
-    const latestCount = latest
-      ? Number(latest.view_count)
-      : null;
-
     const todayIncrease =
       daily && latest
-        ? Math.max(0, latestCount - Number(daily.view_count))
+        ? Math.max(
+            0,
+            Number(latest.view_count) - Number(daily.view_count)
+          )
         : null;
 
     const hourlyIncrease =
       hourly && latest
-        ? Math.max(0, latestCount - Number(hourly.view_count))
+        ? Math.max(
+            0,
+            Number(latest.view_count) - Number(hourly.view_count)
+          )
         : null;
 
     return Response.json(
