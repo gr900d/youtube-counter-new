@@ -1,85 +1,111 @@
 
-import { VIDEO_ID } from "../../config.js";
-
 export async function onRequestGet({ env }) {
   try {
-    const now = Date.now();
-    const JST = 9 * 60 * 60 * 1000;
-    const japanNow = new Date(now + JST);
-
-    // 自動切り替え用テーブルを準備
-    await env.DB.prepare(`
-      CREATE TABLE IF NOT EXISTS active_video (
-        id INTEGER PRIMARY KEY,
-        video_id TEXT NOT NULL,
-        channel_id TEXT NOT NULL,
-        title TEXT NOT NULL,
-        daily_start_hour INTEGER NOT NULL,
-        detected_at INTEGER NOT NULL
-      )
-    `).run();
-
-    // 現在の動画と基準時刻を取得
-    const active = await env.DB.prepare(
-      `SELECT video_id, daily_start_hour
-       FROM active_video WHERE id = 1`
-    ).first();
-
-    const currentVideoId = active?.video_id || VIDEO_ID;
-    const dailyStartHour = active?.daily_start_hour ?? 20;
-
-    // 今日の基準時刻（日本時間）
-    let start = Date.UTC(
-      japanNow.getUTCFullYear(),
-      japanNow.getUTCMonth(),
-      japanNow.getUTCDate(),
-      dailyStartHour
-    ) - JST;
-
-    // 基準時刻より前なら前日を基準にする
-    if (now < start) {
-      start -= 24 * 60 * 60 * 1000;
+    if (!env.DB) {
+      throw new Error("データベースが設定されていません");
     }
 
-    // 最新の再生回数
-    const latest = await env.DB.prepare(
-      `SELECT view_count FROM view_samples
-       WHERE video_id = ?
-       ORDER BY sampled_at DESC LIMIT 1`
-    ).bind(currentVideoId).first();
+    const active = await env.DB.prepare(`
+      SELECT video_id, daily_start_hour
+      FROM active_video
+      WHERE id = 1
+    `).first();
 
-    // 基準時刻以降で最初の再生回数
-    const dailyStart = await env.DB.prepare(
-      `SELECT view_count FROM view_samples
-       WHERE video_id = ? AND sampled_at >= ?
-       ORDER BY sampled_at ASC LIMIT 1`
-    ).bind(currentVideoId, start).first();
+    if (!active) {
+      return Response.json(
+        { error: "現在の動画がまだ登録されていません" },
+        {
+          status: 503,
+          headers: { "Cache-Control": "no-store" }
+        }
+      );
+    }
 
-    // 1時間前に最も近い時点の再生回数
-    const hourlyStart = await env.DB.prepare(
-      `SELECT view_count FROM view_samples
-       WHERE video_id = ? AND sampled_at <= ?
-       ORDER BY sampled_at DESC LIMIT 1`
-    ).bind(currentVideoId, now - 60 * 60 * 1000).first();
+    const videoId = active.video_id;
+    const dailyStartHour = Number(active.daily_start_hour ?? 20);
 
-    const current = latest ? Number(latest.view_count) : null;
+    // 日本時間の今日の開始時刻を計算
+    const JST_OFFSET = 9 * 60 * 60 * 1000;
+    const now = Date.now();
+    const jst = new Date(now + JST_OFFSET);
 
-    return Response.json({
-      videoId: currentVideoId,
-      todayIncrease: current !== null && dailyStart
-        ? Math.max(0, current - Number(dailyStart.view_count))
-        : null,
-      hourlyIncrease: current !== null && hourlyStart
-        ? Math.max(0, current - Number(hourlyStart.view_count))
-        : null
-    }, {
-      headers: { "Cache-Control": "no-store" }
-    });
+    const dailyStart =
+      Date.UTC(
+        jst.getUTCFullYear(),
+        jst.getUTCMonth(),
+        jst.getUTCDate(),
+        dailyStartHour,
+        0,
+        0
+      ) - JST_OFFSET;
+
+    const hourlyStart = now - 60 * 60 * 1000;
+
+    // 3つの履歴をまとめて取得
+    const results = await env.DB.batch([
+      env.DB.prepare(`
+        SELECT sampled_at, view_count
+        FROM view_samples
+        WHERE video_id = ?
+        ORDER BY sampled_at DESC
+        LIMIT 1
+      `).bind(videoId),
+
+      env.DB.prepare(`
+        SELECT sampled_at, view_count
+        FROM view_samples
+        WHERE video_id = ? AND sampled_at <= ?
+        ORDER BY sampled_at DESC
+        LIMIT 1
+      `).bind(videoId, Math.floor(dailyStart / 1000)),
+
+      env.DB.prepare(`
+        SELECT sampled_at, view_count
+        FROM view_samples
+        WHERE video_id = ? AND sampled_at <= ?
+        ORDER BY sampled_at DESC
+        LIMIT 1
+      `).bind(videoId, Math.floor(hourlyStart / 1000))
+    ]);
+
+    const latest = results[0].results?.[0] ?? null;
+    const daily = results[1].results?.[0] ?? null;
+    const hourly = results[2].results?.[0] ?? null;
+
+    const latestCount = latest ? Number(latest.view_count) : null;
+
+    const todayIncrease =
+      daily && latest
+        ? Math.max(0, latestCount - Number(daily.view_count))
+        : null;
+
+    const hourlyIncrease =
+      hourly && latest
+        ? Math.max(0, latestCount - Number(hourly.view_count))
+        : null;
+
+    return Response.json(
+      {
+        videoId,
+        todayIncrease,
+        hourlyIncrease
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store"
+        }
+      }
+    );
 
   } catch (error) {
+    console.error("history API error:", error);
+
     return Response.json(
-      { error: "履歴の取得に失敗しました" },
-      { status: 500 }
+      { error: error.message || "履歴を取得できませんでした" },
+      {
+        status: 500,
+        headers: { "Cache-Control": "no-store" }
+      }
     );
   }
 }
