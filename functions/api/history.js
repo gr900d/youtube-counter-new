@@ -24,7 +24,7 @@ export async function onRequestGet({ env }) {
     const videoId = active.video_id;
     const dailyStartHour = Number(active.daily_start_hour ?? 20);
 
-    // 日本時間の今日の開始時刻を計算
+    // すべてミリ秒で統一
     const JST_OFFSET = 9 * 60 * 60 * 1000;
     const now = Date.now();
     const jst = new Date(now + JST_OFFSET);
@@ -57,7 +57,7 @@ export async function onRequestGet({ env }) {
         WHERE video_id = ? AND sampled_at <= ?
         ORDER BY sampled_at DESC
         LIMIT 1
-      `).bind(videoId, Math.floor(dailyStart / 1000)),
+      `).bind(videoId, dailyStart),
 
       env.DB.prepare(`
         SELECT sampled_at, view_count
@@ -65,14 +65,16 @@ export async function onRequestGet({ env }) {
         WHERE video_id = ? AND sampled_at <= ?
         ORDER BY sampled_at DESC
         LIMIT 1
-      `).bind(videoId, Math.floor(hourlyStart / 1000))
+      `).bind(videoId, hourlyStart)
     ]);
 
     const latest = results[0].results?.[0] ?? null;
     const daily = results[1].results?.[0] ?? null;
     const hourly = results[2].results?.[0] ?? null;
 
-    const latestCount = latest ? Number(latest.view_count) : null;
+    const latestCount = latest
+      ? Number(latest.view_count)
+      : null;
 
     const todayIncrease =
       daily && latest
