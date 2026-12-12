@@ -131,11 +131,12 @@
         const views = Number(data.viewCount);
         document.getElementById("videoTitle").textContent = data.title;
 
-        const percent = Math.min(100, views / GOAL * 100);
+        const percent = views / GOAL * 100;
 
         document.getElementById("percent").textContent =
           percent.toFixed(2) + "%";
-        document.getElementById("bar").style.width = percent + "%";
+        document.getElementById("bar").style.width =
+  Math.min(100, percent) + "%";
         document.getElementById("remaining").textContent =
   views > GOAL
     ? "目標＋" + fmt(views - GOAL) + " 回！"
