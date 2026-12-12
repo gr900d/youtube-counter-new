@@ -1,5 +1,5 @@
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet({ env }) {
   try {
     if (!env.DB || !env.YOUTUBE_API_KEY) {
       throw new Error("DBまたはYouTube APIキーが設定されていません");
@@ -22,7 +22,9 @@ export async function onRequestGet({ request, env }) {
     }
 
     const videoId = active.video_id;
-    const now = Math.floor(Date.now() / 1000);
+
+    // 時刻はすべてミリ秒で統一
+    const now = Date.now();
 
     const latest = await env.DB.prepare(`
       SELECT sampled_at, view_count
@@ -32,8 +34,8 @@ export async function onRequestGet({ request, env }) {
       LIMIT 1
     `).bind(videoId).first();
 
-    // 60秒以内のデータがあればYouTube APIを呼び出さない
-    if (latest && now - latest.sampled_at < 60) {
+    // 60秒以内なら保存済みデータを利用
+    if (latest && now - Number(latest.sampled_at) < 60000) {
       return Response.json(
         {
           videoId,
@@ -43,7 +45,9 @@ export async function onRequestGet({ request, env }) {
           dailyStartHour: active.daily_start_hour,
           updatedAt: latest.sampled_at
         },
-        { headers: { "Cache-Control": "no-store" } }
+        {
+          headers: { "Cache-Control": "no-store" }
+        }
       );
     }
 
@@ -94,7 +98,9 @@ export async function onRequestGet({ request, env }) {
         dailyStartHour: active.daily_start_hour,
         updatedAt: now
       },
-      { headers: { "Cache-Control": "no-store" } }
+      {
+        headers: { "Cache-Control": "no-store" }
+      }
     );
 
   } catch (error) {
