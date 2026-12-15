@@ -29,7 +29,13 @@ main{
     .live{display:inline-flex;align-items:center;gap:8px;color:#54836a;font-size:13px;font-weight:700}
     .dot{width:8px;height:8px;background:#69ae80;border-radius:50%}
     .label{margin-top:24px;color:#918979;font-size:14px}
-    iframe{width:100%;height:100px;border:0;overflow:hidden}
+    iframe{
+  display:block;
+  width:min(100%,calc(100vw - 48px - clamp(48px,10vw,96px)));
+  height:100px;
+  margin-inline:auto;
+  border:0;overflow:hidden
+}
     .goalrow{
   display:flex;justify-content:space-between;gap:12px;
   width:min(100%,calc(100vw - 48px - clamp(48px,10vw,96px)));
