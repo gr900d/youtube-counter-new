@@ -22,16 +22,7 @@ main{
       box-shadow:0 16px 45px #554b3512;text-align:center
     
     }
-.tick {
-  position: absolute;
-  top: -2px;
-  bottom: -2px;
-  width: 2px;
-  background: rgba(255, 255, 255, 0.9);
-  transform: translateX(-50%);
-}
 
-    
 
     .eyebrow{font-size:12px;letter-spacing:.16em;font-weight:700;color:#a18e6d}
     h1{font-size:clamp(22px,4vw,30px);margin:12px 0 30px}
@@ -43,7 +34,7 @@ main{
       display:flex;justify-content:space-between;gap:12px;
       margin:32px 0 10px;color:#918979;font-size:13px
     }
-    .track{position:relative;height:13px;background:#eeeae0;border-radius:20px;overflow:hidden}
+    .track{height:13px;background:#eeeae0;border-radius:20px;overflow:hidden}
     #bar{
       height:100%;width:0;
       background:linear-gradient(90deg,#cbbd9d,#9c8965);
@@ -88,12 +79,7 @@ main{
       <span id="goalLabel">目標</span>
       <strong id="percent">--%</strong>
     </div>
-    <div class="track">
-  <div id="bar"></div>
-  <span class="tick" style="left: 25%"></span>
-  <span class="tick" style="left: 50%"></span>
-  <span class="tick" style="left: 75%"></span>
-</div>
+    <div class="track"><div id="bar"></div></div>
     <div id="remaining">残り -- 回</div>
 
     <div class="growth">
