@@ -1,6 +1,6 @@
 
 
 export const VIDEO_URL = "https://www.youtube.com/watch?v=MEyrwJxRXBo";
-export const GOAL = 450000;
+export const GOAL = 420000;
 
 export const VIDEO_ID = new URL(VIDEO_URL).searchParams.get("v");
