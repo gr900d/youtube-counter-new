@@ -45,7 +45,11 @@ main{
       font-size:clamp(20px,4vw,27px);font-weight:750;
       color:#8d7954;margin:24px 0 6px
     }
-    .growth{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
+    .growth{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  width:min(100%,calc(100vw - 48px - clamp(48px,10vw,96px)));
+  margin:26px auto 0;
+}
     .growth-card{
       background:#f7f5ef;border:1px solid #ebe7dc;
       border-radius:16px;padding:18px 10px
