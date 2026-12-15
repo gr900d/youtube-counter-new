@@ -31,9 +31,10 @@ main{
     .label{margin-top:24px;color:#918979;font-size:14px}
     iframe{width:100%;height:100px;border:0;overflow:hidden}
     .goalrow{
-      display:flex;justify-content:space-between;gap:12px;
-      margin:32px 0 10px;color:#918979;font-size:13px
-    }
+  display:flex;justify-content:space-between;gap:12px;
+  width:min(100%,calc(100vw - 48px - clamp(48px,10vw,96px)));
+  margin:32px auto 10px;color:#918979;font-size:13px
+}
     .track{width:min(100%,calc(100vw - 48px - clamp(48px,10vw,96px)));margin-inline:auto;height:13px;background:#eeeae0;border-radius:20px;overflow:hidden}
     #bar{
       height:100%;width:0;
