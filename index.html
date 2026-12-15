@@ -1,11 +1,10 @@
-
 <!doctype html>
 <html lang="ja">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>えいtube Live Counter</title>
-  
+
   <style>
     *{box-sizing:border-box}
     body{
@@ -14,34 +13,36 @@
       background:linear-gradient(135deg,#faf9f4,#f1eee5);
       color:#403d35
     }
-    
-main{
+
+    main{
+      --aligned-width:min(100%,calc(100vw - 48px - clamp(48px,10vw,96px)));
       width:min(100%,680px);background:#fffefa;
       border:1px solid #ebe7dc;border-radius:24px;
       padding:clamp(24px,5vw,48px);
       box-shadow:0 16px 45px #554b3512;text-align:center
-    
     }
 
-
     .eyebrow{font-size:12px;letter-spacing:.16em;font-weight:700;color:#a18e6d}
-    h1{font-size:clamp(22px,4vw,30px);margin:12px 0 30px}
+    h1{font-size:clamp(22px,4vw,30px);margin:12px 0 22px}
     .live{display:inline-flex;align-items:center;gap:8px;color:#54836a;font-size:13px;font-weight:700}
     .dot{width:8px;height:8px;background:#69ae80;border-radius:50%}
-    .label{margin-top:24px;color:#918979;font-size:14px}
+    .label{margin-top:18px;color:#918979;font-size:14px}
     iframe{
-  display:block;
-  width:min(100%,calc(100vw - 48px - clamp(48px,10vw,96px)));
-  height:100px;
-  margin-inline:auto;
-  border:0;overflow:hidden
-}
+      display:block;
+      width:var(--aligned-width);
+      height:100px;
+      margin-inline:auto;
+      border:0;overflow:hidden
+    }
     .goalrow{
-  display:flex;justify-content:space-between;gap:12px;
-  width:min(100%,calc(100vw - 48px - clamp(48px,10vw,96px)));
-  margin:32px auto 10px;color:#918979;font-size:13px
-}
-    .track{width:min(100%,calc(100vw - 48px - clamp(48px,10vw,96px)));margin-inline:auto;height:13px;background:#eeeae0;border-radius:20px;overflow:hidden}
+      display:flex;justify-content:space-between;gap:12px;
+      width:var(--aligned-width);
+      margin:22px auto 10px;color:#918979;font-size:13px
+    }
+    .track{
+      width:var(--aligned-width);margin-inline:auto;height:13px;
+      background:#eeeae0;border-radius:20px;overflow:hidden
+    }
     #bar{
       height:100%;width:0;
       background:linear-gradient(90deg,#cbbd9d,#9c8965);
@@ -49,13 +50,13 @@ main{
     }
     #remaining{
       font-size:clamp(20px,4vw,27px);font-weight:750;
-      color:#8d7954;margin:24px 0 6px
+      color:#8d7954;margin:18px 0 6px
     }
     .growth{
-  display:grid;grid-template-columns:1fr 1fr;gap:12px;
-  width:min(100%,calc(100vw - 48px - clamp(48px,10vw,96px)));
-  margin:26px auto 0;
-}
+      display:grid;grid-template-columns:1fr 1fr;gap:12px;
+      width:var(--aligned-width);
+      margin:20px auto 0
+    }
     .growth-card{
       background:#f7f5ef;border:1px solid #ebe7dc;
       border-radius:16px;padding:18px 10px
@@ -65,8 +66,8 @@ main{
       font-size:clamp(23px,5vw,32px);font-weight:800;
       color:#8d7954;font-variant-numeric:tabular-nums
     }
-    #status{font-size:13px;color:#999184;min-height:20px;margin-top:22px}
-    .note{font-size:11px;color:#aaa394;margin-top:18px;line-height:1.7}
+    #status{font-size:13px;color:#999184;min-height:20px;margin-top:16px}
+    .note{font-size:11px;color:#aaa394;margin-top:12px;line-height:1.7}
     @media(max-width:420px){
       .growth{gap:8px}
       .growth-card{padding:14px 6px}
@@ -106,12 +107,11 @@ main{
 
     <div id="status">YouTubeからデータを取得しています</div>
     <div class="note">
-  データはYouTube Data APIから取得しています。
-  反映には時間差が生じる場合があります。
-</div>
+      データはYouTube Data APIから取得しています。
+      反映には時間差が生じる場合があります。
+    </div>
   </main>
 
-  
 <script type="module">
   import { GOAL } from "./config.js";
 
@@ -187,12 +187,10 @@ main{
       document.getElementById("bar").style.width =
         percent + "%";
 
-      
-document.getElementById("remaining").textContent =
-  views >= GOAL
-    ? "目標クリア！さらに " + fmt(views - GOAL) + " 回！"
-    : "あと " + fmt(GOAL - views) + " 回！";
-
+      document.getElementById("remaining").textContent =
+        views >= GOAL
+          ? "目標クリア！さらに " + fmt(views - GOAL) + " 回！"
+          : "あと " + fmt(GOAL - views) + " 回！";
 
       const startHour =
         Number(statsData.dailyStartHour ?? 20);
@@ -236,4 +234,4 @@ document.getElementById("remaining").textContent =
 </script>
 
 </body>
-</html> 
+</html>
