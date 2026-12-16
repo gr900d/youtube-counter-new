@@ -128,7 +128,7 @@ main{
     if (!videoId || videoId === displayedVideoId) return;
 
     iframe.src =
-      `https://socialcounts.org/youtube-video-live-view-count/${videoId}/embed?counter=1`;
+      `https://socialcounts.org/youtube-video-live-view-count/${videoId}/embed?counter=1&fullscreen=true`;
 
     displayedVideoId = videoId;
   }
