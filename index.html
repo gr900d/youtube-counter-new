@@ -267,17 +267,8 @@ iframe{
     function updateSocialCounts(videoId) {
       if (!videoId || videoId === displayedVideoId) return;
 
-      const style = ".digit__num{color:#9C8965}";
-
-const url = new URL(
-  `https://socialcounts.org/youtube-video-live-view-count/${videoId}/embed`
-);
-
-url.searchParams.set("counter", "1");
-url.searchParams.set("fullscreen", "true");
-url.searchParams.set("style", style);
-
-iframe.src = url.toString();
+      iframe.src =
+  `https://socialcounts.org/youtube-video-live-view-count/${videoId}/embed?counter=1&fullscreen=true`;
 
       displayedVideoId = videoId;
     }
