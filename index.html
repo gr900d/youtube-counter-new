@@ -291,10 +291,8 @@
 
       // 読み込み完了時
       iframe.onload = () => {
-        iframeLoadTimer = setTimeout(() => {
-          iframe.classList.add("loaded");
-        }, 100);
-      };
+  iframe.classList.add("loaded");
+};
 
       // fullscreen付きURLを設定
       iframe.src =
