@@ -37,11 +37,10 @@
       color:#a18e6d
     }
 
-    /* タイトル */
-h1{
-  font-size:clamp(22px,4vw,30px);
-  margin:12px 0 24px;
-}
+    h1{
+      font-size:clamp(22px,4vw,30px);
+      margin:12px 0 24px;
+    }
 
     .live{
       display:inline-flex;
@@ -59,39 +58,43 @@ h1{
       border-radius:50%
     }
 
-    /* 現在の再生回数 */
-.label{
-  margin-top:18px;
-  color:#918979;
-  font-size:14px;
-}
+    .label{
+      margin-top:18px;
+      color:#918979;
+      font-size:14px;
+    }
 
-    
+    /* SocialCounts埋め込み */
+    iframe{
+      display:block;
+      width:100%;
+      height:84px;
+      margin:0 auto -4px;
+      border:0;
+      overflow:hidden;
+      mix-blend-mode:multiply;
+      filter:sepia(.35) saturate(.75) opacity(.9);
+      transform:scale(1.10);
 
-/* SocialCounts埋め込み */
-iframe{
-  display:block;
-  width:100%;
-  height:84px;
-  margin:0 auto -4px;
-  border:0;
-  overflow:hidden;
-  mix-blend-mode:multiply;
-  filter:sepia(.35) saturate(.75) opacity(.9);
-  transform:scale(1.10);
-}
+      /* 読み込み前は非表示 */
+      opacity:0;
+      transition:opacity .3s ease;
+    }
 
-/* 目標・達成率 */
-.goalrow{
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  margin:4px 0 10px;
-  color:#918979;
-  font-size:13px;
-}
+    /* 読み込み後に表示 */
+    iframe.loaded{
+      opacity:1;
+    }
 
-
+    /* 目標・達成率 */
+    .goalrow{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin:4px 0 10px;
+      color:#918979;
+      font-size:13px;
+    }
 
     .track{
       height:13px;
@@ -265,9 +268,22 @@ iframe{
       return data;
     }
 
+    // SocialCounts埋め込み更新
     function updateSocialCounts(videoId) {
       if (!videoId || videoId === displayedVideoId) return;
 
+      // 読み込み中は非表示
+      iframe.classList.remove("loaded");
+
+      // iframe読み込み完了後の処理
+      iframe.onload = () => {
+        // fullscreen表示の初期化を待ってから表示
+        window.setTimeout(() => {
+          iframe.classList.add("loaded");
+        }, 700);
+      };
+
+      // fullscreen=trueを維持
       iframe.src =
         `https://socialcounts.org/youtube-video-live-view-count/${videoId}/embed?counter=1&fullscreen=true`;
 
