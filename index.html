@@ -360,23 +360,34 @@
     // SocialCounts iframe
     // ----------------------------
 
-    iframe.addEventListener("load", () => {
-      iframe.classList.add("loaded");
-    });
+   // ----------------------------
+// SocialCounts iframe
+// ----------------------------
+//
+let iframeLoadTimer = null;
 
-    function updateSocialCounts(videoId) {
-      if (!videoId) return;
+iframe.addEventListener("load", () => {
+  clearTimeout(iframeLoadTimer);
 
-      // 同じ動画なら絶対にsrcを書き換えない
-      if (videoId === displayedVideoId) return;
+  iframeLoadTimer = setTimeout(() => {
+    iframe.classList.add("loaded");
+  }, 300);
+});
 
-      displayedVideoId = videoId;
+function updateSocialCounts(videoId) {
+  if (!videoId) return;
 
-      iframe.classList.remove("loaded");
+  // 同じ動画ならsrcを書き換えない
+  if (videoId === displayedVideoId) return;
 
-      iframe.src =
-        `https://socialcounts.org/youtube-video-live-view-count/${videoId}/embed?counter=1&fullscreen=true`;
-    }
+  displayedVideoId = videoId;
+
+  iframe.classList.remove("loaded");
+  clearTimeout(iframeLoadTimer);
+
+  iframe.src =
+    `https://socialcounts.org/youtube-video-live-view-count/${videoId}/embed?counter=1&fullscreen=true`;
+}
     // ★ここに追加
 if (cached?.videoId) {
   updateSocialCounts(cached.videoId);
