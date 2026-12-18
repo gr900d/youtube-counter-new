@@ -81,7 +81,7 @@
       transform: scale(1.10);
       visibility: hidden;
       opacity: 0;
-      transition: opacity .2s ease;
+      transition: none;
     }
 
     iframe.loaded {
@@ -371,7 +371,7 @@ iframe.addEventListener("load", () => {
 
   iframeLoadTimer = setTimeout(() => {
     iframe.classList.add("loaded");
-  }, 200);
+  }, 400);
 });
 
 function updateSocialCounts(videoId) {
