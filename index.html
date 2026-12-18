@@ -1,14 +1,10 @@
-
 <!doctype html>
 <html lang="ja">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>えいtube Live Counter</title>
-
-  <link rel="preconnect" href="https://socialcounts.org">
-  <link rel="preconnect" href="https://www.googleapis.com">
-
+<link rel="preconnect" href="https://socialcounts.org">
   <style>
     * {
       box-sizing: border-box;
@@ -69,6 +65,7 @@
       font-size: 14px;
     }
 
+    /* SocialCounts埋め込み */
     iframe {
       display: block;
       width: 100%;
@@ -79,11 +76,14 @@
       mix-blend-mode: multiply;
       filter: sepia(.35) saturate(.75) opacity(.9);
       transform: scale(1.10);
+
+      /* 初期状態では完全に非表示 */
       visibility: hidden;
       opacity: 0;
-      transition: none;
+      transition: opacity .2s ease;
     }
 
+    /* 読み込み完了後 */
     iframe.loaded {
       visibility: visible;
       opacity: 1;
@@ -222,16 +222,24 @@
         <div class="growth-label" id="todayLabel">
           毎日20:00からの増加数
         </div>
-        <div class="growth-value" id="todayIncrease">--</div>
+        <div class="growth-value" id="todayIncrease">
+          --
+        </div>
       </div>
 
       <div class="growth-card">
-        <div class="growth-label">直近1時間の増加数</div>
-        <div class="growth-value" id="hourlyIncrease">--</div>
+        <div class="growth-label">
+          直近1時間の増加数
+        </div>
+        <div class="growth-value" id="hourlyIncrease">
+          --
+        </div>
       </div>
     </div>
 
-    <div id="status">YouTubeからデータを取得しています</div>
+    <div id="status">
+      YouTubeからデータを取得しています
+    </div>
 
     <div class="note">
       データはYouTube Data APIから取得しています。
@@ -245,157 +253,13 @@
     const fmt = n => Number(n).toLocaleString("ja-JP");
 
     const iframe = document.getElementById("liveCounter");
-    const status = document.getElementById("status");
-
-    const CACHE_KEY = "eitube_counter_cache_v1";
-    const REFRESH_INTERVAL = 60000;
 
     let displayedVideoId = "";
     let isUpdating = false;
-    let lastSuccessfulUpdate = 0;
+    let iframeLoadTimer = null;
 
     document.getElementById("goalLabel").textContent =
       "目標 " + fmt(GOAL) + " 回";
-
-    // ----------------------------
-    // LocalStorage
-    // ----------------------------
-
-    function saveCache(data) {
-      try {
-        localStorage.setItem(
-          CACHE_KEY,
-          JSON.stringify({
-            ...data,
-            savedAt: Date.now()
-          })
-        );
-      } catch (error) {
-        console.warn("キャッシュ保存エラー:", error);
-      }
-    }
-
-    function loadCache() {
-      try {
-        const raw = localStorage.getItem(CACHE_KEY);
-
-        if (!raw) return null;
-
-        const data = JSON.parse(raw);
-
-        if (
-          !data ||
-          typeof data.viewCount !== "number" ||
-          !data.videoId
-        ) {
-          return null;
-        }
-
-        return data;
-
-      } catch (error) {
-        console.warn("キャッシュ読み込みエラー:", error);
-        return null;
-      }
-    }
-
-    // ----------------------------
-    // 画面表示
-    // ----------------------------
-
-    function renderStats(data) {
-      const views = Number(data.viewCount);
-
-      if (!Number.isFinite(views)) return;
-
-      document.getElementById("videoTitle").textContent =
-        data.title || "動画の再生回数";
-
-      const percent = Math.min(
-        100,
-        views / GOAL * 100
-      );
-
-      document.getElementById("percent").textContent =
-        percent.toFixed(2) + "%";
-
-      document.getElementById("bar").style.width =
-        percent + "%";
-
-      document.getElementById("remaining").textContent =
-        views >= GOAL
-          ? "目標クリア！さらに " + fmt(views - GOAL) + " 回！"
-          : "あと " + fmt(GOAL - views) + " 回！";
-
-      const startHour = Number(data.dailyStartHour ?? 20);
-
-      document.getElementById("todayLabel").textContent =
-        `毎日${String(startHour).padStart(2, "0")}:00からの増加数`;
-
-      document.getElementById("todayIncrease").textContent =
-        data.todayIncrease == null
-          ? "--"
-          : "+" + fmt(data.todayIncrease);
-
-      document.getElementById("hourlyIncrease").textContent =
-        data.hourlyIncrease == null
-          ? "--"
-          : "+" + fmt(data.hourlyIncrease);
-    }
-
-    // ----------------------------
-    // 初回表示時にキャッシュ復元
-    // ----------------------------
-
-    const cached = loadCache();
-
-    if (cached) {
-      renderStats(cached);
-
-      status.textContent =
-        "保存済みデータを表示中・最新情報を確認しています";
-    }
-
-    // ----------------------------
-    // SocialCounts iframe
-    // ----------------------------
-
-   // ----------------------------
-// SocialCounts iframe
-// ----------------------------
-//
-let iframeLoadTimer = null;
-
-iframe.addEventListener("load", () => {
-  clearTimeout(iframeLoadTimer);
-
-  iframeLoadTimer = setTimeout(() => {
-    iframe.classList.add("loaded");
-  }, 400);
-});
-
-function updateSocialCounts(videoId) {
-  if (!videoId) return;
-
-  // 同じ動画ならsrcを書き換えない
-  if (videoId === displayedVideoId) return;
-
-  displayedVideoId = videoId;
-
-  iframe.classList.remove("loaded");
-  clearTimeout(iframeLoadTimer);
-
-  iframe.src =
-    `https://socialcounts.org/youtube-video-live-view-count/${videoId}/embed?counter=1&fullscreen=true`;
-}
-    // ★ここに追加
-if (cached?.videoId) {
-  updateSocialCounts(cached.videoId);
-}
-
-    // ----------------------------
-    // API
-    // ----------------------------
 
     async function fetchJson(url) {
       const response = await fetch(url, {
@@ -413,113 +277,150 @@ if (cached?.videoId) {
       return data;
     }
 
-    // ----------------------------
-    // カウンター更新
-    // ----------------------------
+    // SocialCounts埋め込み更新
+    function updateSocialCounts(videoId) {
+      if (!videoId || videoId === displayedVideoId) return;
+
+      // 以前の表示を隠す
+      iframe.classList.remove("loaded");
+
+      // 前回のタイマーを解除
+      if (iframeLoadTimer) {
+        clearTimeout(iframeLoadTimer);
+      }
+
+      // 読み込み完了時
+      iframe.onload = () => {
+  iframeLoadTimer = setTimeout(() => {
+    iframe.classList.add("loaded");
+  }, 300);
+};
+
+      // fullscreen付きURLを設定
+      iframe.src =
+        `https://socialcounts.org/youtube-video-live-view-count/${videoId}/embed?counter=1&fullscreen=true`;
+
+      displayedVideoId = videoId;
+    }
 
     async function updateCounter() {
       if (isUpdating) return;
 
       isUpdating = true;
 
+      const status = document.getElementById("status");
+
       try {
-        // stats APIだけで動画ID・タイトル・再生回数を取得
-        const statsData = await fetchJson("/api/stats");
+        // APIを同時に取得
+        const activePromise =
+          fetchJson("/api/active-video");
+
+        const statsPromise =
+          fetchJson("/api/stats");
+
+        const historyPromise =
+          fetchJson("/api/history");
+
+        // 現在の動画IDを取得
+        let activeData = null;
+
+        try {
+          activeData = await activePromise;
+
+          updateSocialCounts(activeData.videoId);
+
+        } catch (error) {
+          console.warn(
+            "active-video取得エラー:",
+            error
+          );
+        }
+
+        // 再生回数データ
+        const statsData = await statsPromise;
+
+        // active-video取得失敗時の予備
+        if (!activeData) {
+          updateSocialCounts(statsData.videoId);
+        }
 
         const views = Number(statsData.viewCount);
 
-        if (!Number.isFinite(views)) {
-          throw new Error("再生回数が不正です");
+        // 動画タイトル
+        document.getElementById("videoTitle").textContent =
+          statsData.title;
+
+        // 達成率
+        const percent = Math.min(
+          100,
+          views / GOAL * 100
+        );
+
+        document.getElementById("percent").textContent =
+          percent.toFixed(2) + "%";
+
+        document.getElementById("bar").style.width =
+          percent + "%";
+
+        // 残り再生回数
+        document.getElementById("remaining").textContent =
+          views >= GOAL
+            ? "目標クリア！さらに " + fmt(views - GOAL) + " 回！"
+            : "あと " + fmt(GOAL - views) + " 回！";
+
+        // 日次増加数の開始時間
+        const startHour =
+          Number(statsData.dailyStartHour ?? 20);
+
+        document.getElementById("todayLabel").textContent =
+          `毎日${String(startHour).padStart(2, "0")}:00からの増加数`;
+
+        // 履歴データ
+        const historyData = await historyPromise;
+
+        // 動画が一致している場合のみ表示
+        if (historyData.videoId === statsData.videoId) {
+
+          document.getElementById("todayIncrease").textContent =
+            historyData.todayIncrease === null
+              ? "--"
+              : "+" + fmt(historyData.todayIncrease);
+
+          document.getElementById("hourlyIncrease").textContent =
+            historyData.hourlyIncrease === null
+              ? "--"
+              : "+" + fmt(historyData.hourlyIncrease);
+
+        } else {
+
+          document.getElementById("todayIncrease").textContent = "--";
+
+          document.getElementById("hourlyIncrease").textContent = "--";
         }
 
-        // 動画IDが変わった場合だけiframeを更新
-        updateSocialCounts(statsData.videoId);
-
-        // 履歴取得
-        let historyData = null;
-
-        try {
-          historyData = await fetchJson("/api/history");
-        } catch (error) {
-          console.warn("履歴取得エラー:", error);
-        }
-
-        const historyMatches =
-          historyData &&
-          historyData.videoId === statsData.videoId;
-
-        const displayData = {
-          videoId: statsData.videoId,
-          viewCount: views,
-          title: statsData.title,
-          dailyStartHour: statsData.dailyStartHour ?? 20,
-          todayIncrease: historyMatches
-            ? historyData.todayIncrease
-            : null,
-          hourlyIncrease: historyMatches
-            ? historyData.hourlyIncrease
-            : null
-        };
-
-        renderStats(displayData);
-
-        // 正常取得したデータを保存
-        saveCache(displayData);
-
-        lastSuccessfulUpdate = Date.now();
-
+        // 最終更新時刻
         status.textContent =
           "最終更新：" +
           new Date().toLocaleTimeString("ja-JP");
 
       } catch (error) {
 
-        console.error("更新エラー:", error);
+        status.textContent =
+          "取得エラー：" + error.message;
 
-        status.textContent = cached
-          ? "最新情報の取得に失敗・保存済みデータを表示中"
-          : "取得エラー：" + error.message;
+        console.error(error);
 
       } finally {
+
         isUpdating = false;
       }
     }
 
-    // ----------------------------
     // 初回更新
-    // ----------------------------
-
     updateCounter();
 
     // 60秒ごとに更新
-    setInterval(() => {
-      updateCounter();
-    }, REFRESH_INTERVAL);
-
-    // ----------------------------
-    // ページ復帰時
-    // ----------------------------
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState !== "visible") return;
-
-      // 直近60秒以内に更新済みなら何もしない
-      if (
-        Date.now() - lastSuccessfulUpdate <
-        REFRESH_INTERVAL
-      ) {
-        return;
-      }
-
-      updateCounter();
-    });
-
-    // bfcacheから復帰した場合は再初期化しない
-    window.addEventListener("pageshow", event => {
-      if (event.persisted) {
-        return;
-      }
-    });
+    setInterval(updateCounter, 60000);
 
   </script>
 </body>
