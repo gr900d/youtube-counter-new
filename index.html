@@ -38,6 +38,22 @@
       color: #a18e6d;
     }
 
+    /* ここから追加 */
+.eyebrow-wrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.color-dots {
+  position: absolute;
+  top: -17px;
+  right: 2px;
+  font-size: 14px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+/* ここまで追加 */
+
     h1 {
       font-size: clamp(22px, 4vw, 30px);
       margin: 12px 0 24px;
@@ -187,9 +203,15 @@
 
 <body>
   <main>
-    <div class="eyebrow">
-      えいtube LIVE COUNTER 🟠🔵🟣🟢🟡
-    </div>
+    <div class="eyebrow-wrap">
+  <div class="eyebrow">
+    えいtube LIVE COUNTER
+  </div>
+
+  <div class="color-dots">
+    🟠🔵🟣🟢🟡
+  </div>
+</div>
 
     <h1 id="videoTitle">動画の再生回数</h1>
 
