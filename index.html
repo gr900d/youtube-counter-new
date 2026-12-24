@@ -46,11 +46,38 @@
 
 .color-dots {
   position: absolute;
-  top: -17px;
-  right: 2px;
-  font-size: 14px;
-  letter-spacing: 1px;
-  white-space: nowrap;
+  top: -19px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.color-dots span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: block;
+}
+
+.orange {
+  background: #ff9800;
+}
+
+.blue {
+  background: #2784d8;
+}
+
+.purple {
+  background: #a64abd;
+}
+
+.green {
+  background: #83b641;
+}
+
+.yellow {
+  background: #ffc629;
 }
 /* ここまで追加 */
 
@@ -209,8 +236,12 @@
   </div>
 
   <div class="color-dots">
-    🟠🔵🟣🟢🟡
-  </div>
+  <span class="orange"></span>
+  <span class="blue"></span>
+  <span class="purple"></span>
+  <span class="green"></span>
+  <span class="yellow"></span>
+</div>
 </div>
 
     <h1 id="videoTitle">動画の再生回数</h1>
