@@ -1,3 +1,4 @@
+
 const CHANNEL_ID = "UC1cHlPIE-kqiPvpyYz2O8rQ";
 const JST_OFFSET = 9 * 60 * 60 * 1000;
 
@@ -11,6 +12,7 @@ function shouldDetectVideo(scheduledTime) {
   const minute = jst.getUTCMinutes();
 
   return (
+    (hour === 17 && minute <= 10) ||
     (hour === 18 && minute <= 10) ||
     (hour === 19 && minute <= 10) ||
     (hour === 20 && minute <= 15)
@@ -103,7 +105,7 @@ async function detectActiveVideo(env, scheduledTime) {
     );
   }
 
-  // 日本時間の土曜日18:00～20:15に公開された動画を抽出
+  // 日本時間の土曜日17:00～20:15に公開された動画を抽出
   const candidates = (videosData.items || [])
     .filter(video => {
       if (video.snippet?.channelId !== CHANNEL_ID) return false;
@@ -122,7 +124,7 @@ async function detectActiveVideo(env, scheduledTime) {
 
       return (
         sameDay &&
-        publishHour >= 18 &&
+        publishHour >= 17 &&
         (publishHour < 20 ||
           (publishHour === 20 && publishMinute <= 15))
       );
