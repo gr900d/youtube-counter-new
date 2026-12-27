@@ -350,23 +350,26 @@
         document.getElementById("videoTitle").textContent =
           statsData.title;
 
-        // 達成率
-        const percent = Math.min(
-          100,
-          views / GOAL * 100
-        );
+        // 達成率（目標を超えても増え続ける）
+const percent = views / GOAL * 100;
 
-        document.getElementById("percent").textContent =
-          percent.toFixed(2) + "%";
+document.getElementById("percent").textContent =
+  percent.toFixed(2) + "%";
 
-        document.getElementById("bar").style.width =
-          percent + "%";
+document.getElementById("bar").style.width =
+  Math.min(100, percent) + "%";
 
-        // 残り再生回数
-        document.getElementById("remaining").textContent =
-          views >= GOAL
-            ? "目標クリア！さらに " + fmt(views - GOAL) + " 回！"
-            : "あと " + fmt(GOAL - views) + " 回！";
+// 残り再生回数・目標達成表示
+const remaining = document.getElementById("remaining");
+
+if (views >= GOAL) {
+  remaining.innerHTML =
+    '<span style="display:block; background:#eee5d2; color:#927447; padding:10px; border-radius:8px; font-size:inherit;">🎉 目標達成！</span>' +
+    '<span style="display:block; margin-top:8px;">さらに ' + fmt(views - GOAL) + ' 回！！</span>';
+} else {
+  remaining.textContent =
+    "あと " + fmt(GOAL - views) + " 回！";
+}
 
         // 日次増加数の開始時間
         const startHour =
